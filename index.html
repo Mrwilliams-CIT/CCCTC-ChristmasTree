@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The CCCTC Christmas Tree</title>
+<style>
+/* ============================================================
+   CCCTC Christmas Tree : lab ornament vote (portrait 4K kiosk)
+   ============================================================ */
+@font-face{font-family:"Playfair";src:url(assets/fonts/playfair-display-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Playfair";src:url(assets/fonts/playfair-display-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:"Nunito";src:url(assets/fonts/nunito-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Nunito";src:url(assets/fonts/nunito-latin-900-normal.woff2) format("woff2");font-weight:900}
+
+:root{--sw:1080px;--u:calc(var(--sw)/100);--gold:#f3cf74;--gold2:#c9962e;--blue:#25408C;--ink:#0b1430}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#050a1c;overflow:hidden;cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center;font-family:"Nunito",system-ui,sans-serif;color:#fff}
+#stage{position:relative;width:var(--sw);height:calc(var(--sw)*16/9);overflow:hidden;background:#071233 url(assets/scene.webp) center/100% 100% no-repeat}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lights{z-index:2}
+#fx{z-index:5}
+
+/* ---------- title + topper ---------- */
+#title{position:absolute;left:0;right:0;top:calc(var(--u)*1.6);text-align:center;z-index:6;font-family:"Playfair",serif;font-weight:900;
+  font-size:calc(var(--u)*5.6);letter-spacing:.02em;color:var(--gold);text-shadow:0 0 calc(var(--u)*1.2) rgba(255,200,90,.55),0 calc(var(--u)*.3) calc(var(--u)*.6) rgba(0,0,0,.6)}
+#title small{display:block;font-family:"Nunito";font-weight:700;font-size:calc(var(--u)*2.3);letter-spacing:.35em;color:#e8eefc;text-shadow:0 0 6px rgba(0,0,0,.8);margin-top:calc(var(--u)*.3)}
+#topperGlow{position:absolute;left:50%;top:11.4%;width:calc(var(--u)*30);height:calc(var(--u)*30);transform:translate(-50%,-50%);z-index:3;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,230,150,.55) 0%,rgba(255,200,90,.22) 35%,rgba(255,200,90,0) 70%);animation:topGlow 4s ease-in-out infinite}
+@keyframes topGlow{0%,100%{opacity:.75}50%{opacity:1}}
+#topper{position:absolute;left:50%;top:11.4%;width:calc(var(--u)*14.5);transform:translate(-50%,-50%);z-index:4;filter:drop-shadow(0 0 calc(var(--u)*.8) rgba(255,220,140,.9))}
+
+/* ---------- ornaments on the tree ---------- */
+.orn{position:absolute;width:calc(var(--u)*13.2);height:calc(var(--u)*15.5);transform:translateX(-50%);z-index:3;pointer-events:auto}
+.orn .sw{position:absolute;inset:0;transform-origin:50% 0;animation:sway var(--d,5s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.orn img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.7) rgba(0,0,0,.55));transition:transform .45s ease,opacity .45s ease}
+.orn img.out{transform:scale(.2) rotate(-25deg);opacity:0}
+.orn img.drop{animation:drop .9s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes drop{0%{transform:translateY(calc(var(--u)*-28)) scale(.6);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+.orn .halo{position:absolute;left:50%;top:55%;width:150%;height:130%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,230,160,.6),rgba(255,230,160,0) 65%);opacity:0;transition:opacity .6s}
+.orn.spot .halo{opacity:1}
+body.final .orn{cursor:none}
+
+/* ---------- bottom call to action ---------- */
+#cta{position:absolute;left:5%;right:5%;bottom:2.2%;z-index:6;text-align:center;padding:calc(var(--u)*2.6) calc(var(--u)*3) calc(var(--u)*2.8);border-radius:calc(var(--u)*4);
+  background:linear-gradient(180deg,rgba(14,28,78,.88),rgba(7,14,44,.92));border:calc(var(--u)*.35) solid rgba(243,207,116,.75);box-shadow:0 0 calc(var(--u)*4) rgba(0,0,0,.6),inset 0 0 calc(var(--u)*3) rgba(243,207,116,.15)}
+#cta h2{font-family:"Playfair";font-weight:900;font-size:calc(var(--u)*5.4);color:var(--gold);line-height:1.1}
+#cta p{font-size:calc(var(--u)*2.9);font-weight:700;color:#e3e9fb;margin-top:calc(var(--u)*.9)}
+#ctaBtn{display:inline-block;margin-top:calc(var(--u)*2);padding:calc(var(--u)*1.8) calc(var(--u)*6);border-radius:999px;font-weight:900;font-size:calc(var(--u)*3.8);letter-spacing:.04em;
+  color:#3b1d00;background:linear-gradient(180deg,#ffe7a3,#f0be4f 55%,#d89a26);box-shadow:0 calc(var(--u)*.5) 0 #9c6a12,0 0 calc(var(--u)*3) rgba(255,210,110,.6);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+body.final #ctaBtn{animation:none}
+
+/* ---------- toast ---------- */
+#toast{position:absolute;left:50%;top:71.5%;transform:translate(-50%,-50%) scale(.8);z-index:7;opacity:0;transition:all .4s ease;white-space:nowrap;
+  padding:calc(var(--u)*1.6) calc(var(--u)*4);border-radius:999px;background:linear-gradient(180deg,#c4122f,#8e0b20);border:calc(var(--u)*.3) solid var(--gold);
+  font-weight:900;font-size:calc(var(--u)*3.3);box-shadow:0 0 calc(var(--u)*3) rgba(0,0,0,.6)}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- overlay screens ---------- */
+.screen{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(30,52,130,.97),rgba(6,12,38,.98) 70%)}
+.screen.on{display:flex;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.screen h1{font-family:"Playfair";font-weight:900;color:var(--gold);text-align:center;font-size:calc(var(--u)*6.4);line-height:1.08;margin-top:calc(var(--u)*5.5);padding:0 calc(var(--u)*5)}
+.screen .sub{font-size:calc(var(--u)*3.1);font-weight:700;color:#cfd9f7;margin-top:calc(var(--u)*1.4);text-align:center;padding:0 calc(var(--u)*6)}
+.back{position:absolute;left:50%;bottom:calc(var(--u)*5);transform:translateX(-50%);padding:calc(var(--u)*1.8) calc(var(--u)*6);border-radius:999px;font-weight:900;font-size:calc(var(--u)*3.2);
+  color:#fff;background:rgba(255,255,255,.1);border:calc(var(--u)*.3) solid rgba(255,255,255,.45)}
+.back:active{background:rgba(255,255,255,.25)}
+
+/* lab list */
+#labList{width:90%;margin-top:calc(var(--u)*3);display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
+.labBtn{display:flex;align-items:center;gap:calc(var(--u)*3);height:calc(var(--u)*8.5);padding:0 calc(var(--u)*3);border-radius:calc(var(--u)*2.2);
+  background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:calc(var(--u)*.25) solid rgba(243,207,116,.45)}
+.labBtn:active{background:rgba(243,207,116,.35);transform:scale(.98)}
+.labBtn img{width:calc(var(--u)*7);height:calc(var(--u)*7.6);object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.labBtn span{font-weight:900;font-size:calc(var(--u)*3.4);line-height:1.1;flex:1}
+.labBtn i{font-style:normal;font-size:calc(var(--u)*4.5);color:var(--gold)}
+
+/* ornament pick */
+#cards{display:flex;gap:calc(var(--u)*2.5);margin-top:calc(var(--u)*14);width:94%;justify-content:center}
+.card{flex:1;max-width:calc(var(--u)*30);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*2) calc(var(--u)*1.2) calc(var(--u)*2.4);border-radius:calc(var(--u)*3);
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:calc(var(--u)*.3) solid rgba(255,255,255,.25);position:relative;transition:transform .25s,border-color .25s,opacity .3s}
+.card:active{transform:scale(.97)}
+.card .pic{width:100%;height:calc(var(--u)*44);display:flex;align-items:center;justify-content:center}
+.card img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*1) rgba(0,0,0,.6))}
+.card b{display:block;margin-top:calc(var(--u)*2);font-weight:900;font-size:calc(var(--u)*3.1);text-align:center;line-height:1.15;min-height:2.3em}
+.card .badge{position:absolute;top:calc(var(--u)*-2.2);left:50%;transform:translateX(-50%);white-space:nowrap;padding:calc(var(--u)*.6) calc(var(--u)*2);border-radius:999px;
+  background:var(--gold);color:#3b1d00;font-weight:900;font-size:calc(var(--u)*2.2);display:none}
+.card.lead .badge{display:block}
+.card .bar{width:100%;height:calc(var(--u)*2.4);border-radius:999px;background:rgba(255,255,255,.12);margin-top:calc(var(--u)*1.6);overflow:hidden;visibility:hidden}
+.card .bar div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f0be4f,#ffe7a3);transition:width 1s ease}
+.card .cnt{font-weight:900;font-size:calc(var(--u)*3.4);margin-top:calc(var(--u)*1);color:var(--gold);visibility:hidden}
+#pick.voted .bar,#pick.voted .cnt{visibility:visible}
+#pick.voted .card{opacity:.6}
+#pick.voted .card.mine{opacity:1;border-color:var(--gold);transform:scale(1.04);box-shadow:0 0 calc(var(--u)*4) rgba(243,207,116,.5)}
+#thanks{margin-top:calc(var(--u)*6);font-family:"Playfair";font-weight:900;font-size:calc(var(--u)*6);color:var(--gold);opacity:0;transition:opacity .4s;text-align:center}
+#thanks small{display:block;font-family:"Nunito";font-weight:700;font-size:calc(var(--u)*3);color:#dfe6fb;margin-top:calc(var(--u)*1)}
+#pick.voted #thanks{opacity:1}
+#pick.voted .back{display:none}
+
+/* close-up (final tree) */
+#closeup{justify-content:center}
+#closeup .big{height:calc(var(--u)*92);max-width:86%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*1.5) calc(var(--u)*2.5) rgba(0,0,0,.7));animation:zoomIn .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes zoomIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#closeup h1{margin-top:calc(var(--u)*4)}
+#closeup .sub b{color:var(--gold)}
+#cuRunners{display:flex;gap:calc(var(--u)*4);margin-top:calc(var(--u)*4)}
+#cuRunners div{text-align:center;font-weight:700;font-size:calc(var(--u)*2.5);color:#c9d3f2;width:calc(var(--u)*22)}
+#cuRunners img{height:calc(var(--u)*16);display:block;margin:0 auto calc(var(--u)*1);object-fit:contain;opacity:.85}
+#closeup .tap{position:absolute;bottom:calc(var(--u)*5);font-size:calc(var(--u)*2.8);color:#aab6dd;font-weight:700}
+
+/* admin */
+#admin{z-index:20;background:rgba(4,8,24,.97);align-items:stretch;padding:calc(var(--u)*5)}
+#admin h1{margin-top:0;font-size:calc(var(--u)*5)}
+#admin table{width:100%;border-collapse:collapse;margin-top:calc(var(--u)*2.5);font-size:calc(var(--u)*2.35)}
+#admin td,#admin th{padding:calc(var(--u)*.75) calc(var(--u)*.8);border-bottom:1px solid rgba(255,255,255,.12);text-align:center}
+#admin td:first-child,#admin th:first-child{text-align:left}
+#admin td.win{color:var(--gold);font-weight:900}
+#adminStatus{margin-top:calc(var(--u)*2);font-size:calc(var(--u)*2.3);color:#aab6dd;line-height:1.5}
+.abtns{display:flex;gap:calc(var(--u)*2);margin-top:calc(var(--u)*3);flex-wrap:wrap}
+.abtns button,.pad button{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*3);border-radius:calc(var(--u)*2);border:0;color:#fff;background:#2c4bb0}
+.abtns button.red{background:#b3132f}.abtns button.gray{background:#47506e}
+#pinBox{display:none;margin-top:calc(var(--u)*3);text-align:center}
+#pinBox.on{display:block}
+#pinShow{font-size:calc(var(--u)*5);letter-spacing:.5em;min-height:1.3em;color:var(--gold);font-weight:900}
+.pad{display:grid;grid-template-columns:repeat(3,calc(var(--u)*16));gap:calc(var(--u)*1.6);justify-content:center;margin-top:calc(var(--u)*2)}
+.pad button{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*2.2) 0}
+#adminHot{position:absolute;left:0;top:0;width:calc(var(--u)*12);height:calc(var(--u)*12);z-index:30}
+#offline{position:absolute;right:calc(var(--u)*1.5);top:calc(var(--u)*1.5);width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);border-radius:50%;background:#ff9f1a;z-index:30;display:none;opacity:.8}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="lights"></canvas>
+  <div id="topperGlow"></div>
+  <img id="topper" src="assets/seal.webp" alt="CCCTC seal">
+  <div id="title">The CCCTC Christmas Tree<small id="titleSub">CHRISTMAS 2026</small></div>
+  <div id="ornLayer"></div>
+  <canvas id="fx"></canvas>
+  <div id="toast"></div>
+
+  <div id="cta">
+    <h2 id="ctaH">Every lab gets one ornament</h2>
+    <p id="ctaP">Vote for your lab's ornament. The top pick hangs on the tree!</p>
+    <div id="ctaBtn">TAP TO VOTE</div>
+  </div>
+
+  <!-- lab picker -->
+  <div class="screen" id="labs">
+    <h1>Which lab are you in?</h1>
+    <div class="sub">Tap your program</div>
+    <div id="labList"></div>
+    <div class="back" data-back>Back to the tree</div>
+  </div>
+
+  <!-- ornament picker -->
+  <div class="screen" id="pick">
+    <h1 id="pickName"></h1>
+    <div class="sub">Tap the ornament you want on the tree</div>
+    <div id="cards"></div>
+    <div id="thanks">Your vote is in!<small id="thanksSub"></small></div>
+    <div class="back" data-back>Back to the tree</div>
+  </div>
+
+  <!-- close-up (final tree) -->
+  <div class="screen" id="closeup">
+    <img class="big" id="cuImg" alt="">
+    <h1 id="cuLab"></h1>
+    <div class="sub" id="cuSub"></div>
+    <div id="cuRunners"></div>
+    <div class="tap">Tap anywhere to go back to the tree</div>
+  </div>
+
+  <!-- admin -->
+  <div class="screen" id="admin">
+    <h1>Tree Admin</h1>
+    <div id="adminStatus"></div>
+    <table id="adminTable"></table>
+    <div class="abtns">
+      <button id="aFreeze">Freeze final tree</button>
+      <button id="aReset" class="red">Reset all votes</button>
+      <button id="aClose" class="gray">Close</button>
+    </div>
+    <div id="pinBox">
+      <div style="font-size:calc(var(--u)*2.8);font-weight:700">Enter your PIN to reset every vote</div>
+      <div id="pinShow"></div>
+      <div class="pad" id="pad"></div>
+    </div>
+  </div>
+
+  <div id="adminHot"></div>
+  <div id="offline"></div>
+</div>
+
+<script>
+/* ============================================================
+   SETTINGS  (edit these)
+   ============================================================ */
+const CONFIG = {
+  supabaseUrl: "https://ncwegbrvlplvrbuqkaoo.supabase.co",
+  supabaseKey: "sb_publishable_jtFpsl--grxoLVGPz3HSqw_rz65dVMO",
+  autoFreezeAt: "14:00",   // 24-hour time the tree locks into the Final Tree each day. null = never auto freeze
+  cooldownMs: 3000,        // wait between votes
+  idleMs: 25000,           // go back to the tree after this long with no taps
+  syncMs: 5000,            // how often to pull vote totals
+  adminHoldMs: 5000,       // hold the top-left corner this long to open Admin
+  chime: true
+};
+
+/* ============================================================
+   DATA
+   ============================================================ */
+const LABS = [{"id":"automotive","full":"Automotive Technology","short":"Automotive","o":["Red Glass Ball","Chrome Wrench","Vintage Pickup Truck"]},{"id":"auto-collision","full":"Auto Collision Repair","short":"Auto Collision","o":["Silver-Blue Glass Ball","Paint Spray Gun","Dripping Paint Can"]},{"id":"construction","full":"Construction Technology","short":"Construction","o":["Golden Glass Ball","Hard Hat","Gingerbread Job Site"]},{"id":"cosmetology","full":"Cosmetology","short":"Cosmetology","o":["Pink Pearl Ball","Silver Shears","Glitter Nail Polish"]},{"id":"criminal-justice","full":"Criminal Justice","short":"Criminal Justice","o":["Navy Glass Ball","Gold Badge","K9 Hunter"]},{"id":"culinary","full":"Culinary Career","short":"Culinary","o":["White Glass Ball","Chef's Hat","Gingerbread Chef"]},{"id":"cyber-it","full":"Cybersecurity and Information Technology","short":"Cyber and IT","o":["Circuit Board Ball","Ethernet Plug","Retro Computer"]},{"id":"health-academy","full":"Health Academy","short":"Health Academy","o":["Heartbeat Glass Ball","Silver Stethoscope","Teddy Bear in Scrubs"]},{"id":"interactive-media","full":"Interactive Technology and Emerging Media","short":"Interactive Media","o":["Rainbow Paint Ball","Vintage Video Camera","Studio Headphones"]},{"id":"landscape","full":"Landscape Environmental Design","short":"Landscape Design","o":["Forest Green Ball","Copper Watering Can","Evergreen Snow Globe"]},{"id":"precision-machining","full":"Precision Machining and Manufacturing","short":"Precision Machining","o":["Brushed Steel Ball","Chrome Gear","Nutcracker Machinist"]},{"id":"vet-science","full":"Veterinary Science Technology","short":"Vet Science","o":["Holstein Cow","Wreath Pig","Lamb in Recovery"]},{"id":"welding","full":"Welding","short":"Welding","o":["Charcoal Spark Ball","Welding Helmet","Welded Steel Star"]},{"id":"job-training","full":"Vocational Job Training","short":"Job Training","o":["Golden Star Ball","Red Toolbox","Snowman in Apron"]}];
+const KEYS = ["a","b","c"];
+const LAB = Object.fromEntries(LABS.map(l => [l.id, l]));
+const img = (id, k) => `assets/orn/${id}-${k}.webp`;
+
+// Hook spots on the tree (x = fraction of width, y = fraction of height, top of the ornament)
+const HOOKS = {
+  "job-training":        [.500,.205],
+  "automotive":          [.400,.290], "landscape":        [.600,.290],
+  "health-academy":      [.310,.378], "vet-science":      [.500,.385], "cosmetology":    [.690,.378],
+  "construction":        [.235,.468], "cyber-it":         [.412,.476], "auto-collision": [.588,.476], "culinary": [.765,.468],
+  "precision-machining": [.185,.560], "criminal-justice": [.397,.570], "interactive-media": [.603,.570], "welding": [.815,.560]
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem("ccctcTree." + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("ccctcTree." + k, JSON.stringify(v)); }catch(e){} }
+};
+let server = LS.get("server", {});          // {labId:{a:n,b:n,c:n}} last totals from Supabase
+let queue  = LS.get("queue", []);           // votes not yet saved to Supabase
+let shown  = LS.get("shown", {});           // which ornament is hanging for each lab
+let frozen = LS.get("frozen", false);
+let unfreezeDay = LS.get("unfreezeDay", ""); // admin unfroze on this day, so skip auto freeze today
+let lastVote = 0, online = true, lastSync = null;
+LABS.forEach(l => { if(!shown[l.id]) shown[l.id] = "a"; });
+
+function counts(id){
+  const s = server[id] || {}, c = {a:s.a||0, b:s.b||0, c:s.c||0};
+  queue.forEach(v => { if(v.lab === id) c[v.o]++; });
+  return c;
+}
+function leader(id){
+  const c = counts(id), cur = shown[id] || "a";
+  let best = cur;
+  KEYS.forEach(k => { if(c[k] > c[best]) best = k; });
+  return best;                                   // ties keep the ornament already on the tree
+}
+
+/* ============================================================
+   STAGE SIZE
+   ============================================================ */
+const stage = document.getElementById("stage");
+function fit(){
+  const w = Math.min(innerWidth, innerHeight * 9 / 16);
+  document.documentElement.style.setProperty("--sw", w + "px");
+  sizeCanvases();
+}
+
+/* ============================================================
+   ORNAMENTS ON THE TREE
+   ============================================================ */
+const ornLayer = document.getElementById("ornLayer");
+const ornEls = {};
+LABS.forEach((l, i) => {
+  const [x, y] = HOOKS[l.id];
+  const d = document.createElement("div");
+  d.className = "orn";
+  d.style.left = (x * 100) + "%";
+  d.style.top = (y * 100) + "%";
+  d.innerHTML = `<div class="sw" style="--d:${(4.2 + (i % 5) * .55).toFixed(2)}s;--dl:${(-i * .73).toFixed(2)}s"><div class="halo"></div><img alt="${l.short}"></div>`;
+  d.querySelector("img").src = img(l.id, shown[l.id]);
+  d.addEventListener("pointerup", e => { e.stopPropagation(); poke(); frozen ? openCloseup(l.id) : openPick(l.id); });
+  ornLayer.appendChild(d);
+  ornEls[l.id] = d;
+});
+// preload every ornament
+LABS.forEach(l => KEYS.forEach(k => { const im = new Image(); im.src = img(l.id, k); }));
+
+/* swap animation queue */
+const swaps = [];
+let swapping = false;
+function queueSwap(id, k){ swaps.push([id, k]); if(!swapping) nextSwap(); }
+function nextSwap(){
+  const s = swaps.shift();
+  if(!s){ swapping = false; return; }
+  swapping = true;
+  const [id, k] = s, el = ornEls[id], im = el.querySelector("img");
+  lightsFlash();
+  showToast(`${LAB[id].short} has a new ornament!`);
+  el.classList.add("spot");
+  im.classList.add("out");
+  setTimeout(() => {
+    im.src = img(id, k);
+    im.classList.remove("out");
+    im.classList.add("drop");
+    setTimeout(() => sparkle(el), 420);
+    setTimeout(() => { im.classList.remove("drop"); el.classList.remove("spot"); nextSwap(); }, 1500);
+  }, 480);
+}
+function refreshTree(animate){
+  LABS.forEach(l => {
+    const k = leader(l.id);
+    if(k !== shown[l.id]){
+      shown[l.id] = k;
+      if(animate && current === "tree") queueSwap(l.id, k);
+      else { pendingSwaps.add(l.id); }
+    }
+  });
+  LS.set("shown", shown);
+}
+const pendingSwaps = new Set();     // changes that happened while another screen was open
+function playPendingSwaps(){
+  pendingSwaps.forEach(id => queueSwap(id, shown[id]));
+  pendingSwaps.clear();
+}
+
+/* ============================================================
+   LIGHTS  (old-fashioned multicolor, drawn on a canvas)
+   ============================================================ */
+const lc = document.getElementById("lights"), lx = lc.getContext("2d");
+const fc = document.getElementById("fx"), fxx = fc.getContext("2d");
+const RES = .6;   // canvas resolution vs screen (lower = faster on the Pi)
+let CW = 0, CH = 0;
+function sizeCanvases(){
+  const r = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  CW = Math.round(r.width * dpr * RES); CH = Math.round(r.height * dpr * RES);
+  [lc, fc].forEach(c => { c.width = CW; c.height = CH; });
+  makeSprites();
+}
+// tree outline: half width (fraction of stage width) at a given height
+const OUTLINE = [[.10,0],[.16,.05],[.22,.09],[.30,.17],[.37,.255],[.45,.30],[.52,.345],[.60,.385],[.67,.41],[.72,.43]];
+function hw(y){
+  for(let i = 1; i < OUTLINE.length; i++){
+    const [y0,w0] = OUTLINE[i-1], [y1,w1] = OUTLINE[i];
+    if(y <= y1) return w0 + (w1 - w0) * (y - y0) / (y1 - y0);
+  }
+  return OUTLINE[OUTLINE.length-1][1];
+}
+const COLORS = [[255,40,40],[40,220,70],[40,110,255],[255,150,20],[255,60,200],[255,225,60]];
+const bulbs = [];
+(function buildBulbs(){
+  let ci = 0;
+  for(let s = 0; s < 11; s++){
+    const yl = .155 + s * .052, yr = yl - .028 - (s % 2) * .01;
+    const sag = .018 + s * .0015;
+    const steps = Math.max(5, Math.round(hw(yl) * 2 / .042));
+    for(let i = 0; i <= steps; i++){
+      const t = i / steps;
+      let y = yl + (yr - yl) * t + sag * Math.sin(Math.PI * t);
+      if(y > .675 || y < .13) continue;
+      const x = .5 + (t * 2 - 1) * hw(y) * .9;
+      bulbs.push({x, y, c: ci % COLORS.length, ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4, off: 0});
+      ci += 1 + (Math.random() < .25 ? 1 : 0);
+    }
+  }
+})();
+let sprites = [];
+function makeSprites(){
+  const R = Math.max(8, Math.round(CW * .03));
+  sprites = COLORS.concat([[255,226,150]]).map(([r,g,b]) => {
+    const c = document.createElement("canvas"); c.width = c.height = R * 2;
+    const x = c.getContext("2d");
+    let gr = x.createRadialGradient(R,R,0,R,R,R);
+    gr.addColorStop(0, `rgba(255,255,255,1)`);
+    gr.addColorStop(.12, `rgba(${r},${g},${b},1)`);
+    gr.addColorStop(.32, `rgba(${r},${g},${b},.45)`);
+    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0,0,R*2,R*2);
+    return c;
+  });
+}
+let flashUntil = 0, chaseStart = -1e9;
+function lightsFlash(){ flashUntil = performance.now() + 1300; chaseStart = performance.now() + 1300; }
+function drawLights(now){
+  lx.clearRect(0,0,CW,CH);
+  lx.globalCompositeOperation = "lighter";
+  const t = now / 1000, flashing = now < flashUntil, chase = now - chaseStart;
+  const R = sprites[0].width / 2;
+  for(let i = 0; i < bulbs.length; i++){
+    const b = bulbs[i];
+    let a = .62 + .38 * (.5 + .5 * Math.sin(t * b.sp + b.ph));
+    if(b.off > now) a = .18;
+    else if(Math.random() < .0015) b.off = now + 150 + Math.random() * 350;
+    let spr = sprites[b.c], scale = 1;
+    if(flashing){ spr = sprites[6]; a = .75 + .25 * Math.sin(now / 60 + i); scale = 1.35; }
+    else if(chase >= 0 && chase < 2200){
+      const wave = Math.max(0, 1 - Math.abs(i / bulbs.length - chase / 2000) * 8);
+      a = Math.min(1, a + wave); scale = 1 + wave * .5;
+    }
+    lx.globalAlpha = a;
+    const s = R * 2 * scale;
+    lx.drawImage(spr, b.x * CW - s/2, b.y * CH - s/2, s, s);
+  }
+  lx.globalAlpha = 1;
+  lx.globalCompositeOperation = "source-over";
+}
+
+/* ============================================================
+   SNOW + SPARKLES (fx canvas, in front of the tree)
+   ============================================================ */
+const flakes = Array.from({length: 90}, () => newFlake(true));
+function newFlake(any){ return {x: Math.random(), y: any ? Math.random() : -.02, r: .6 + Math.random() * 1.8, v: .012 + Math.random() * .025, w: Math.random() * 6.28, d: .3 + Math.random()}; }
+const sparks = [];
+function sparkle(el){
+  const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const cx = (r.left + r.width / 2 - sr.left) / sr.width, cy = (r.top + r.height * .55 - sr.top) / sr.height;
+  for(let i = 0; i < 46; i++){
+    const a = Math.random() * 6.28, sp = .05 + Math.random() * .18;
+    sparks.push({x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5625, life: 1, s: 1 + Math.random() * 2.5});
+  }
+}
+function drawFx(dt){
+  fxx.clearRect(0,0,CW,CH);
+  fxx.fillStyle = "rgba(255,255,255,.85)";
+  const k = CW / 1000;
+  for(const f of flakes){
+    f.y += f.v * dt * .55; f.w += dt * f.d; f.x += Math.sin(f.w) * .0006;
+    if(f.y > 1.02) Object.assign(f, newFlake(false));
+    fxx.globalAlpha = .35 + f.r / 4;
+    fxx.beginPath(); fxx.arc(f.x * CW, f.y * CH, f.r * k * 1.6, 0, 6.283); fxx.fill();
+  }
+  if(sparks.length){
+    fxx.globalCompositeOperation = "lighter";
+    for(let i = sparks.length - 1; i >= 0; i--){
+      const p = sparks[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .12 * dt; p.vx *= .97; p.life -= dt * .9;
+      if(p.life <= 0){ sparks.splice(i,1); continue; }
+      fxx.globalAlpha = p.life;
+      fxx.fillStyle = i % 3 ? "#ffd56b" : "#ffffff";
+      fxx.beginPath(); fxx.arc(p.x * CW, p.y * CH, p.s * k * 2, 0, 6.283); fxx.fill();
+    }
+    fxx.globalCompositeOperation = "source-over";
+  }
+  fxx.globalAlpha = 1;
+}
+
+let lastT = performance.now(), frameSkip = 0;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(++frameSkip % 2) return;              // about 30 fps is plenty and easy on the Pi
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  if(current === "tree" || current === "closeup"){ drawLights(now); drawFx(dt); }
+}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+let current = "tree";
+const screens = {labs: $("labs"), pick: $("pick"), closeup: $("closeup"), admin: $("admin")};
+function $(id){ return document.getElementById(id); }
+function show(name){
+  Object.entries(screens).forEach(([n, el]) => el.classList.toggle("on", n === name));
+  current = name;
+  if(name === "tree") setTimeout(playPendingSwaps, 350);
+}
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("pointerup", e => { e.stopPropagation(); show("tree"); }));
+stage.addEventListener("pointerdown", poke);
+
+// tap anywhere on the tree screen (not an ornament) opens the lab list
+stage.addEventListener("pointerup", e => {
+  if(current !== "tree" || frozen || holdFired) return;
+  if(e.target.closest("#adminHot")) return;
+  openLabs();
+});
+
+function openLabs(){
+  const list = $("labList");
+  list.innerHTML = "";
+  LABS.slice().sort((a, b) => a.full.localeCompare(b.full)).forEach(l => {
+    const b = document.createElement("div");
+    b.className = "labBtn";
+    b.innerHTML = `<img src="${img(l.id, shown[l.id])}" alt=""><span>${l.full}</span><i>&rsaquo;</i>`;
+    b.addEventListener("pointerup", e => { e.stopPropagation(); openPick(l.id); });
+    list.appendChild(b);
+  });
+  show("labs");
+}
+
+let pickLab = null, voteLock = false;
+function openPick(id){
+  pickLab = id; voteLock = false;
+  const l = LAB[id];
+  $("pickName").textContent = l.full;
+  const p = $("pick"); p.classList.remove("voted");
+  const cards = $("cards"); cards.innerHTML = "";
+  KEYS.forEach((k, i) => {
+    const c = document.createElement("div");
+    c.className = "card" + (shown[id] === k ? " lead" : "");
+    c.dataset.k = k;
+    c.innerHTML = `<div class="badge">ON THE TREE</div><div class="pic"><img src="${img(id, k)}" alt=""></div><b>${l.o[i]}</b><div class="bar"><div></div></div><div class="cnt"></div>`;
+    c.addEventListener("pointerup", e => { e.stopPropagation(); vote(id, k, c); });
+    cards.appendChild(c);
+  });
+  show("pick");
+}
+
+function vote(id, k, card){
+  if(voteLock) return;
+  const now = Date.now();
+  if(now - lastVote < CONFIG.cooldownMs){ showToast("One second... try again"); return; }
+  voteLock = true; lastVote = now;
+  chime();
+  queue.push({lab: id, o: k, t: now, n: Math.random().toString(36).slice(2)});
+  LS.set("queue", queue);
+  flushQueue();
+  // show results
+  const c = counts(id), total = c.a + c.b + c.c, max = Math.max(c.a, c.b, c.c, 1);
+  card.classList.add("mine");
+  $("pick").classList.add("voted");
+  document.querySelectorAll("#cards .card").forEach(el => {
+    const kk = el.dataset.k;
+    el.querySelector(".cnt").textContent = `${c[kk]} vote${c[kk] === 1 ? "" : "s"}`;
+    requestAnimationFrame(() => el.querySelector(".bar div").style.width = (c[kk] / max * 100) + "%");
+  });
+  const lead = leader(id);
+  $("thanksSub").textContent = lead === shown[id]
+    ? (lead === k ? `${LAB[id].o[KEYS.indexOf(k)]} is on the tree!` : `${total} votes so far for ${LAB[id].short}`)
+    : `${LAB[id].o[KEYS.indexOf(lead)]} just took the lead!`;
+  document.querySelectorAll("#cards .card").forEach(el => el.classList.toggle("lead", el.dataset.k === lead));
+  refreshTree(false);
+  setTimeout(() => { if(current === "pick" && pickLab === id) show("tree"); }, 3600);
+}
+
+function openCloseup(id){
+  const l = LAB[id], k = shown[id], c = counts(id), i = KEYS.indexOf(k);
+  $("cuImg").src = img(id, k);
+  $("cuLab").textContent = l.full;
+  $("cuSub").innerHTML = `<b>${l.o[i]}</b> &middot; ${c[k]} vote${c[k] === 1 ? "" : "s"}`;
+  $("cuRunners").innerHTML = KEYS.filter(x => x !== k).map(x =>
+    `<div><img src="${img(id, x)}" alt="">${l.o[KEYS.indexOf(x)]}<br>${c[x]} vote${c[x] === 1 ? "" : "s"}</div>`).join("");
+  show("closeup");
+}
+$("closeup").addEventListener("pointerup", e => { e.stopPropagation(); show("tree"); });
+
+/* toast */
+let toastT;
+function showToast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* idle return */
+let lastPoke = Date.now();
+function poke(){ lastPoke = Date.now(); }
+setInterval(() => {
+  if(current !== "tree" && current !== "admin" && Date.now() - lastPoke > CONFIG.idleMs) show("tree");
+}, 1000);
+
+/* gentle attract: spotlight a random ornament now and then */
+setInterval(() => {
+  if(current !== "tree" || swapping) return;
+  const ids = Object.keys(ornEls), el = ornEls[ids[Math.floor(Math.random() * ids.length)]];
+  el.classList.add("spot"); setTimeout(() => el.classList.remove("spot"), 2200);
+}, 7000);
+
+/* ============================================================
+   SOUND  (soft bell, made in the browser, no file needed)
+   ============================================================ */
+let actx = null;
+function chime(){
+  if(!CONFIG.chime) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    const t0 = actx.currentTime, master = actx.createGain();
+    master.gain.value = .22; master.connect(actx.destination);
+    [[1318.5,0,1],[1760,.09,.8],[2637,.18,.55]].forEach(([f, d, v]) => {
+      [1, 2.76].forEach((m, j) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, t0 + d);
+        g.gain.linearRampToValueAtTime(v * (j ? .18 : 1), t0 + d + .01);
+        g.gain.exponentialRampToValueAtTime(.0001, t0 + d + 1.4);
+        o.connect(g); g.connect(master); o.start(t0 + d); o.stop(t0 + d + 1.5);
+      });
+    });
+  }catch(e){}
+}
+
+/* ============================================================
+   SUPABASE
+   ============================================================ */
+const H = () => ({apikey: CONFIG.supabaseKey, "Content-Type": "application/json"});
+let flushing = false;
+async function flushQueue(){
+  if(flushing || !queue.length) return;
+  flushing = true;
+  try{
+    const batch = queue.slice(0, 50);
+    const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/ornament_votes", {
+      method: "POST", headers: {...H(), Prefer: "return=minimal"},
+      body: JSON.stringify(batch.map(v => ({lab_id: v.lab, ornament_id: v.o})))
+    });
+    if(!r.ok) throw new Error(r.status);
+    // count them into the last known totals until the next pull includes them
+    batch.forEach(v => { server[v.lab] = server[v.lab] || {}; server[v.lab][v.o] = (server[v.lab][v.o] || 0) + 1; });
+    const sent = new Set(batch.map(v => v.n));
+    queue = queue.filter(v => !sent.has(v.n));
+    LS.set("queue", queue); LS.set("server", server);
+    setOnline(true);
+  }catch(e){ setOnline(false); }
+  flushing = false;
+}
+async function pull(){
+  await flushQueue();
+  if(queue.length) return;            // keep local numbers until everything is saved
+  try{
+    const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/ornament_tallies?select=lab_id,ornament_id,votes", {headers: H(), cache: "no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const rows = await r.json(), next = {};
+    rows.forEach(row => { next[row.lab_id] = next[row.lab_id] || {}; next[row.lab_id][row.ornament_id] = row.votes; });
+    server = next; LS.set("server", server);
+    lastSync = new Date(); setOnline(true);
+    refreshTree(true);
+    if(current === "admin") renderAdmin();
+  }catch(e){ setOnline(false); }
+}
+function setOnline(v){ online = v; $("offline").style.display = v ? "none" : "block"; }
+async function resetVotes(pin){
+  const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/rpc/reset_ornament_votes", {method: "POST", headers: H(), body: JSON.stringify({p_pin: pin})});
+  if(!r.ok) throw new Error("Could not reach Supabase (" + r.status + ")");
+  const ok = await r.json();
+  if(ok !== true) throw new Error("Wrong PIN");
+  server = {}; queue = []; LABS.forEach(l => shown[l.id] = "a");
+  LS.set("server", server); LS.set("queue", queue); LS.set("shown", shown);
+  LABS.forEach(l => ornEls[l.id].querySelector("img").src = img(l.id, "a"));
+}
+
+/* ============================================================
+   FINAL TREE (freeze)
+   ============================================================ */
+function today(){ const d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function setFrozen(v, byAdmin){
+  frozen = v; LS.set("frozen", v);
+  if(!v && byAdmin){ unfreezeDay = today(); LS.set("unfreezeDay", unfreezeDay); }
+  document.body.classList.toggle("final", v);
+  $("ctaH").textContent = v ? "The Final CCCTC Tree" : "Every lab gets one ornament";
+  $("ctaP").textContent = v ? "Your votes decorated the tree. Thank you!" : "Vote for your lab's ornament. The top pick hangs on the tree!";
+  $("ctaBtn").textContent = v ? "TAP ANY ORNAMENT" : "TAP TO VOTE";
+  $("titleSub").textContent = v ? "THE FINAL TREE" : "CHRISTMAS 2026";
+  $("aFreeze").textContent = v ? "Unfreeze (voting back on)" : "Freeze final tree";
+  if(v && (current === "labs" || current === "pick")) show("tree");
+}
+setInterval(() => {
+  if(frozen || !CONFIG.autoFreezeAt || unfreezeDay === today()) return;
+  const [h, m] = CONFIG.autoFreezeAt.split(":").map(Number), d = new Date();
+  if(d.getHours() * 60 + d.getMinutes() >= h * 60 + m){ setFrozen(true); lightsFlash(); }
+}, 20000);
+
+/* ============================================================
+   ADMIN  (hold the top-left corner)
+   ============================================================ */
+let holdT = null, holdFired = false;
+$("adminHot").addEventListener("pointerdown", e => {
+  holdFired = false;
+  holdT = setTimeout(() => { holdFired = true; renderAdmin(); show("admin"); }, CONFIG.adminHoldMs);
+});
+["pointerup","pointerleave","pointercancel"].forEach(ev => $("adminHot").addEventListener(ev, e => {
+  clearTimeout(holdT);
+  if(ev === "pointerup"){ e.stopPropagation(); if(!holdFired && current === "tree" && !frozen) openLabs(); setTimeout(() => holdFired = false, 50); }
+}));
+$("admin").addEventListener("pointerup", e => e.stopPropagation());
+function renderAdmin(){
+  const total = LABS.reduce((s, l) => { const c = counts(l.id); return s + c.a + c.b + c.c; }, 0);
+  $("adminStatus").innerHTML =
+    `Supabase: <b style="color:${online ? "#7ee08a" : "#ffb347"}">${online ? "connected" : "not reachable (votes are saved on this screen and will upload when it reconnects)"}</b><br>` +
+    `Last sync: ${lastSync ? lastSync.toLocaleTimeString() : "not yet"} &middot; Votes waiting to upload: ${queue.length} &middot; Total votes: ${total}<br>` +
+    `Auto freeze: ${CONFIG.autoFreezeAt ? CONFIG.autoFreezeAt : "off"}${unfreezeDay === today() ? " (skipped today, you unfroze it)" : ""} &middot; Tree is ${frozen ? "FROZEN" : "open for voting"}`;
+  $("adminTable").innerHTML = `<tr><th>Lab</th><th>A</th><th>B</th><th>C</th><th>On tree</th></tr>` +
+    LABS.map(l => { const c = counts(l.id), s = shown[l.id];
+      return `<tr><td>${l.short}</td>${KEYS.map(k => `<td class="${k === s ? "win" : ""}">${c[k]}</td>`).join("")}<td class="win">${l.o[KEYS.indexOf(s)]}</td></tr>`; }).join("");
+}
+$("aClose").addEventListener("pointerup", () => { $("pinBox").classList.remove("on"); show("tree"); });
+$("aFreeze").addEventListener("pointerup", () => { setFrozen(!frozen, true); renderAdmin(); });
+let pin = "";
+$("aReset").addEventListener("pointerup", () => { pin = ""; $("pinShow").textContent = ""; $("pinBox").classList.toggle("on"); });
+$("pad").innerHTML = ["1","2","3","4","5","6","7","8","9","Clear","0","Reset"].map(x => `<button data-x="${x}">${x}</button>`).join("");
+$("pad").addEventListener("pointerup", async e => {
+  const x = e.target.dataset && e.target.dataset.x; if(!x) return;
+  if(x === "Clear"){ pin = ""; }
+  else if(x === "Reset"){
+    try{ await resetVotes(pin); $("pinBox").classList.remove("on"); showToast("All votes reset"); renderAdmin(); }
+    catch(err){ $("pinShow").textContent = err.message; pin = ""; return; }
+  } else if(pin.length < 12) pin += x;
+  $("pinShow").textContent = "•".repeat(pin.length);
+});
+
+/* ============================================================
+   START
+   ============================================================ */
+document.addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("resize", fit);
+fit();
+setFrozen(frozen);
+requestAnimationFrame(loop);
+pull();
+setInterval(pull, CONFIG.syncMs);
+</script>
+</body>
+</html>
