@@ -15,7 +15,7 @@
 
 :root{--sw:1080px;--u:calc(var(--sw)/100);--gold:#f3cf74;--gold2:#c9962e;--blue:#25408C;--ink:#0b1430}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;background:#050a1c;overflow:hidden;cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{width:100%;height:100%;background:#050a1c;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 body{display:flex;align-items:center;justify-content:center;font-family:"Nunito",system-ui,sans-serif;color:#fff}
 #stage{position:relative;width:var(--sw);height:calc(var(--sw)*16/9);overflow:hidden;background:#071233 url(assets/scene.webp) center/100% 100% no-repeat}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -42,7 +42,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .orn .halo{position:absolute;left:50%;top:55%;width:150%;height:130%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,230,160,.6),rgba(255,230,160,0) 65%);opacity:0;transition:opacity .6s}
 .orn.spot .halo{opacity:1}
-body.final .orn{cursor:none}
+body:not(.mouse),body:not(.mouse) *{cursor:none!important}
 
 /* ---------- bottom call to action ---------- */
 #cta{position:absolute;left:5%;right:5%;bottom:2.2%;z-index:6;text-align:center;padding:calc(var(--u)*2.6) calc(var(--u)*3) calc(var(--u)*2.8);border-radius:calc(var(--u)*4);
@@ -699,6 +699,13 @@ $("pad").addEventListener("pointerup", async e => {
    START
    ============================================================ */
 document.addEventListener("contextmenu", e => e.preventDefault());
+// show the cursor only while a real mouse is moving (hidden for touch)
+let mouseT;
+addEventListener("pointermove", e => {
+  if(e.pointerType !== "mouse") return;
+  document.body.classList.add("mouse");
+  clearTimeout(mouseT); mouseT = setTimeout(() => document.body.classList.remove("mouse"), 3000);
+});
 addEventListener("resize", fit);
 fit();
 setFrozen(frozen);
