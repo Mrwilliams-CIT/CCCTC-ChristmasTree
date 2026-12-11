@@ -62,28 +62,38 @@ body.final #ctaBtn{animation:none}
 
 /* ---------- overlay screens ---------- */
 .screen{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;
-  background:radial-gradient(ellipse at 50% 0%,rgba(30,52,130,.97),rgba(6,12,38,.98) 70%)}
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,90,90,.28),rgba(255,90,90,0) 14%),
+    radial-gradient(circle at 88% 14%,rgba(90,220,120,.24),rgba(90,220,120,0) 15%),
+    radial-gradient(circle at 80% 70%,rgba(255,200,90,.22),rgba(255,200,90,0) 18%),
+    radial-gradient(circle at 18% 82%,rgba(90,140,255,.25),rgba(90,140,255,0) 18%),
+    radial-gradient(ellipse at 50% 18%,rgba(255,215,140,.22),rgba(255,215,140,0) 45%),
+    linear-gradient(180deg,rgba(6,14,48,.55),rgba(4,9,30,.82) 75%),
+    url(assets/scene-blur.webp) center/cover no-repeat}
+.screen h1::after{content:"";display:block;width:60%;height:calc(var(--u)*.45);margin:calc(var(--u)*1.6) auto 0;border-radius:9px;
+  background:linear-gradient(90deg,rgba(243,207,116,0),var(--gold),rgba(243,207,116,0))}
+body.ov #fx{z-index:11}
 .screen.on{display:flex;animation:fadeIn .35s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .screen h1{font-family:"Playfair";font-weight:900;color:var(--gold);text-align:center;font-size:calc(var(--u)*6.4);line-height:1.08;margin-top:calc(var(--u)*5.5);padding:0 calc(var(--u)*5)}
 .screen .sub{font-size:calc(var(--u)*3.1);font-weight:700;color:#cfd9f7;margin-top:calc(var(--u)*1.4);text-align:center;padding:0 calc(var(--u)*6)}
-.back{position:absolute;left:50%;bottom:calc(var(--u)*5);transform:translateX(-50%);padding:calc(var(--u)*1.8) calc(var(--u)*6);border-radius:999px;font-weight:900;font-size:calc(var(--u)*3.2);
+.back{margin-top:calc(var(--u)*4);padding:calc(var(--u)*1.8) calc(var(--u)*6);border-radius:999px;font-weight:900;font-size:calc(var(--u)*3.2);
   color:#fff;background:rgba(255,255,255,.1);border:calc(var(--u)*.3) solid rgba(255,255,255,.45)}
 .back:active{background:rgba(255,255,255,.25)}
 
 /* lab list */
-#labList{width:90%;margin-top:calc(var(--u)*3);display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
-.labBtn{display:flex;align-items:center;gap:calc(var(--u)*3);height:calc(var(--u)*8.5);padding:0 calc(var(--u)*3);border-radius:calc(var(--u)*2.2);
-  background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:calc(var(--u)*.25) solid rgba(243,207,116,.45)}
+#labList{width:92%;margin-top:calc(var(--u)*3.5);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.5)}
+.labBtn{display:flex;align-items:center;gap:calc(var(--u)*1.8);height:calc(var(--u)*12);padding:0 calc(var(--u)*2);box-shadow:0 0 calc(var(--u)*2) rgba(0,0,0,.35);border-radius:calc(var(--u)*2.2);
+  background:linear-gradient(135deg,rgba(28,48,120,.85),rgba(10,20,60,.85));border:calc(var(--u)*.25) solid rgba(243,207,116,.45)}
 .labBtn:active{background:rgba(243,207,116,.35);transform:scale(.98)}
-.labBtn img{width:calc(var(--u)*7);height:calc(var(--u)*7.6);object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
-.labBtn span{font-weight:900;font-size:calc(var(--u)*3.4);line-height:1.1;flex:1}
-.labBtn i{font-style:normal;font-size:calc(var(--u)*4.5);color:var(--gold)}
+.labBtn img{width:calc(var(--u)*7.6);height:calc(var(--u)*10);object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.labBtn span{font-weight:900;font-size:calc(var(--u)*2.9);line-height:1.12;flex:1}
+.labBtn i{display:none}
 
 /* ornament pick */
-#cards{display:flex;gap:calc(var(--u)*2.5);margin-top:calc(var(--u)*14);width:94%;justify-content:center}
+#cards{display:flex;gap:calc(var(--u)*2.5);margin-top:calc(var(--u)*7);width:94%;justify-content:center}
 .card{flex:1;max-width:calc(var(--u)*30);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*2) calc(var(--u)*1.2) calc(var(--u)*2.4);border-radius:calc(var(--u)*3);
-  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:calc(var(--u)*.3) solid rgba(255,255,255,.25);position:relative;transition:transform .25s,border-color .25s,opacity .3s}
+  background:linear-gradient(180deg,rgba(28,48,120,.85),rgba(10,20,60,.85));border:calc(var(--u)*.3) solid rgba(243,207,116,.45);box-shadow:0 0 calc(var(--u)*2.5) rgba(0,0,0,.4);position:relative;transition:transform .25s,border-color .25s,opacity .3s}
 .card:active{transform:scale(.97)}
 .card .pic{width:100%;height:calc(var(--u)*44);display:flex;align-items:center;justify-content:center}
 .card img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*1) rgba(0,0,0,.6))}
@@ -100,6 +110,7 @@ body.final #ctaBtn{animation:none}
 #thanks{margin-top:calc(var(--u)*6);font-family:"Playfair";font-weight:900;font-size:calc(var(--u)*6);color:var(--gold);opacity:0;transition:opacity .4s;text-align:center}
 #thanks small{display:block;font-family:"Nunito";font-weight:700;font-size:calc(var(--u)*3);color:#dfe6fb;margin-top:calc(var(--u)*1)}
 #pick.voted #thanks{opacity:1}
+#pick:not(.voted) #thanks{display:none}
 #pick.voted .back{display:none}
 
 /* close-up (final tree) */
@@ -449,7 +460,8 @@ function loop(now){
   requestAnimationFrame(loop);
   if(++frameSkip % 2) return;              // about 30 fps is plenty and easy on the Pi
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
-  if(current === "tree" || current === "closeup"){ drawLights(now); drawFx(dt); }
+  if(current === "tree") drawLights(now);
+  if(current !== "admin") drawFx(dt);
 }
 
 /* ============================================================
@@ -461,6 +473,7 @@ function $(id){ return document.getElementById(id); }
 function show(name){
   Object.entries(screens).forEach(([n, el]) => el.classList.toggle("on", n === name));
   current = name;
+  document.body.classList.toggle("ov", name === "labs" || name === "pick" || name === "closeup");
   if(name === "tree") setTimeout(playPendingSwaps, 350);
 }
 document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("pointerup", e => { e.stopPropagation(); show("tree"); }));
